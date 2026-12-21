@@ -5,6 +5,11 @@ let draggedItem = null;
 
 let inventoryDisplay = document.querySelector("#inventory");
 
+function playSound(filename) {
+    let sound = new Audio("sounds/" + filename);
+    sound.play();
+}
+
 function updateInventory() {
     inventory.sort();
 
@@ -126,7 +131,8 @@ const recipes = {
     "Rain+Earth": "Plant",
     "Mud+Plant": "Swamp",
     "Swamp+Energy": "Life",
-    "Life+Earth": "Human",
+    "Life+Earth": "Animal",
+    "Animal+Earth": "Human",
     "Human+Human": "Love",
     "Love+Human": "Child",
     "Air+Lava": "Stone",
@@ -140,6 +146,7 @@ const recipes = {
     "Tree+Tool": "Wood",
     "Wood+Tool": "Wheel",
     "Wheel+Metal": "Car",
+    "Wheel+Wheel": "Bicycle",
     "Earth+Energy": "Earthquake",
     "Earthquake+Earth": "Mountain",
     "Mountain+Lava": "Volcano",
@@ -149,6 +156,70 @@ const recipes = {
     "Sick+House": "Hospital",
     "Hospital+Human": "Doctor",
     "Hospital+Car": "Ambulance",
+    "Fire+Human": "Firefighter",
+    "Firefighter+House": "Fire Station",
+    "Firefighter+Car": "Fire Truck",
+    "Life+Air": "Bird",
+    "Bird+Metal": "Airplane",
+    "Bird+City": "Pigeon",
+    "Human+Glasses": "Hacker",
+    "Hacker+Tool": "Computer",
+    "Earth+Tool": "Field",
+    "Field+Car": "Tractor",
+    "Field+Animal": "Livestock",
+    "Livestock+Bird": "Chicken",
+    "Earth+Plant": "Grass",
+    "Livestock+Grass": "Cow",
+    "Cow+Water": "Milk",
+    "Milk+Time": "Cheese",
+    "Cheese+Animal": "Mouse",
+    "Mouse+Computer": "Computer Mouse",
+    "Earth+Earth": "Country",
+    "Country+Country": "Continent",
+    "Continent+Continent": "Planet",
+    "Planet+Fire": "Star",
+    "Water+Energy": "Hydrogen",
+    "Star+Hydrogen": "Helium",
+    "Planet+Stone": "Asteroid",
+    "Asteroid+Animal": "Dinosaur",
+    "Dinosaur+Time": "Fossil",
+    "Fossil+Tool": "Petroleum",
+    "Petroleum+Tool": "Latex",
+    "Latex+Helium": "Balloon",
+    "Balloon+Human": "Clown",
+    "Clown+House": "Circus",
+    "Computer+Computer": "Internet",
+    "Air+Air": "Pressure",
+    "Glass+Metal": "Solar Panel",
+    "Solar Panel+Star": "Electricity",
+    "Glass+Electricity": "Television",
+    "Television+Internet": "YouTube",
+    "YouTube+Circus": "The Amazing Digital Circus",
+    "Child+Tool": "Toy",
+    "Wood+Car": "Log Truck",
+    "Tree+House": "Treehouse",
+    "Human+Computer": "Brain",
+    "Brain+Computer": "AI",
+    "The Amazing Digital Circus+AI": "Caine",
+    "Human+Brain": "Idea",
+    "Idea+Air": "Gas",
+    "Idea+Hydrogen": "Gas",
+    "Idea+Helium": "Gas",
+    "Idea+Water": "Liquid",
+    "Idea+Earth": "Solid",
+    "Idea+Planet": "Big",
+    "Life+Mud": "Bacteria",
+    "Idea+Bacteria": "Small",
+    "Computer+Small": "Laptop",
+    "Laptop+Small": "Tablet",
+    "Tablet+Small": "Smartphone",
+    "Television+Big": "Cinema",
+    "Toy+Human": "Doll",
+    "Doll+The Amazing Digital Circus": "Ragatha",
+    "Cinema+Television": "Movie",
+    "Movie+Log Truck": "Final Destination 2",
+    "Smartphone+Internet": "Social Media",
+    "AI+Internet": "ChatGPT"
 };
 
 let totalElements = new Set([
@@ -169,6 +240,7 @@ function combine(element1, element2) {
     let result = recipes[combination] || recipes[reverseCombination];
 
     if (!result) {
+        playSound("fail.mp3");
         return "Nothing happened!";
     }
 
@@ -177,11 +249,11 @@ function combine(element1, element2) {
     }
 
     inventory.push(result);
-    updateCounter();
+    playSound("discover.mp3");
 
     localStorage.setItem("inventory", JSON.stringify(inventory));
-
     updateInventory();
+    updateCounter();
 
     return "Discovered " + result + "!";
 }
@@ -193,6 +265,22 @@ searchInput.addEventListener("input", function() {
     updateInventory();
 });
 
+searchInput.addEventListener("keydown", function(event) {
+    if (event.key === "Enter" && searchInput.value.toLowerCase() === "saysopensesame") {
+        inventory = [...new Set([
+            ...inventory,
+            ...Object.values(recipes)
+        ])];
+
+        localStorage.setItem("inventory", JSON.stringify(inventory));
+
+        searchInput.value = "";
+
+        updateInventory();
+        updateCounter();
+    }
+});
+
 function addToCraftingArea(element) {
     let item = document.createElement("div");
 
@@ -200,8 +288,8 @@ function addToCraftingArea(element) {
 
     image.src = "images/" + element.toLowerCase() + ".png";
 
-    image.style.width = "70px";
-    image.style.height = "70px";
+    image.style.width = "80px";
+    image.style.height = "80px";
     image.style.objectFit = "contain";
 
     let text = document.createElement("span");
@@ -292,9 +380,11 @@ function addToCraftingArea(element) {
     item.addEventListener("contextmenu", function(event) {
         event.preventDefault();
         item.remove();
+        playSound("remove.mp3");
     });
 
     craftingArea.appendChild(item);
+    playSound("add.mp3");
 }
 
     draggedItem = null;
